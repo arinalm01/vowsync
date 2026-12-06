@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vowsync-postgres
+    environment:
+      POSTGRES_USER: vowsync
+      POSTGRES_PASSWORD: vowsync_dev_pass
+      POSTGRES_DB: vowsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - vowsync_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vowsync -d vowsync"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: vowsync-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - vowsync_miniodata:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin123; do sleep 2; done;
+      mc mb --ignore-existing local/vowsync-media;
+      mc anonymous set none local/vowsync-media;
+      exit 0;
+      "
+
+volumes:
+  vowsync_pgdata:
+  vowsync_miniodata:
