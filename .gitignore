@@ -6,5 +6,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+.pg-data/
+.local-s3-data/
 *.exe
 *.log

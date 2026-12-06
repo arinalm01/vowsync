@@ -63,8 +63,6 @@ export function parseEnv(raw: Record<string, string | undefined> = process.env):
   return env;
 }
 
-let cachedEnv: AppEnv | null = null;
 export function getEnv(): AppEnv {
-  if (!cachedEnv) cachedEnv = parseEnv(process.env);
-  return cachedEnv;
+  return parseEnv(process.env);
 }
