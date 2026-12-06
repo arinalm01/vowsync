@@ -17,7 +17,9 @@ const pg = new EmbeddedPostgres({
 });
 
 async function main() {
-  await pg.initialise();
+  if (!fs.existsSync(path.join(dataDir, "PG_VERSION"))) {
+    await pg.initialise();
+  }
   await pg.start();
 
   const client = pg.getPgClient("postgres");
